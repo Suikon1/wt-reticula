@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Retícula · Imagen a BLK</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d1014;color:#edf1f5;font:14px "Segoe UI",sans-serif;--a:#83efca;--edge:#2d333c;--dim:#9eaab9}header,section,footer,.row,.tabs,button,.file{display:flex;align-items:center;gap:12px}header,section,footer,.row{justify-content:space-between}header{border-bottom:1px solid var(--edge);padding:0 4%;height:74px;background:#12161c}strong{font-size:21px;letter-spacing:-.7px}small,.mono,output,footer{font:12px Consolas,monospace;color:var(--dim)}small{letter-spacing:1.3px}button,.file{justify-content:center;cursor:pointer;border:1px solid #373e48;background:#212730;color:inherit;border-radius:7px;font:600 13px "Segoe UI";padding:10px 15px}button:hover,.file:hover{border-color:var(--a);color:var(--a)}button:disabled{opacity:.4;cursor:default}#save{background:var(--a);color:#0c2821;border:none;padding:12px 21px}svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
+main{margin:26px auto;width:92%;max-width:1560px;display:grid;grid-template-columns:310px 1fr;gap:20px}aside,article,dialog{background:#161b22;border:1px solid var(--edge);border-radius:12px;overflow:hidden}aside>div{padding:18px 21px;border-bottom:1px solid var(--edge)}aside>div:last-child{border:0}h3{font-size:14px;margin:0 0 15px}h3 span{color:var(--a);font:12px Consolas;margin-right:10px}.file{padding:11px;border-style:dashed;background:#1b222a;margin-top:13px}#thumb{background:#e5ecef;border-radius:6px;width:48px;height:48px}#name{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin-bottom:4px}.tabs{padding:3px;background:#0d1117;border-radius:7px;gap:3px}.tabs button{white-space:nowrap;background:none;color:var(--dim);border:0;flex:1;padding:7px 14px}.tabs .on{color:var(--a);background:#293831}label{font-size:13px;color:#ced5df}output{color:var(--a)}input{accent-color:var(--a);cursor:pointer;margin:0}input[type=range]{width:100%;height:5px;margin:13px 0 6px}.control{margin-top:15px}.check{display:flex;align-items:center;gap:8px;margin-top:13px}article{display:flex;flex-direction:column;min-width:0}section{padding:14px 18px;flex-wrap:wrap}#stage{position:relative;flex:1;min-height:420px;background:#0b1117;overflow:hidden;border-block:1px solid var(--edge)}#view{width:100%;height:100%;position:absolute;touch-action:none;cursor:grab}#view:active{cursor:grabbing}.float{position:absolute;bottom:16px;right:16px;display:flex;background:#181f27;border:1px solid #35404b;border-radius:7px;align-items:center}.float button,#reset{background:none;border:0;padding:7px 12px;font-size:16px}#zoom{width:54px;text-align:center}#reset{font-size:12px;color:var(--dim)}footer{padding:16px 20px;flex-wrap:wrap}footer b{color:white;font-weight:400}#warning{color:#ffca85;max-width:95%;position:absolute;top:12px;left:16px;background:#191d22}dialog{color:inherit;max-width:min(500px,94vw);padding:25px;line-height:1.6}dialog::backdrop{background:#0009}a{color:var(--a)}.drag #stage{outline:2px dashed var(--a);outline-offset:-5px}#hint{position:absolute;bottom:25px;left:20px;pointer-events:none}
+@media(max-width:920px){main{width:96%;grid-template-columns:270px 1fr;gap:10px}#hint,header small{display:none}}@media(max-width:710px){main{display:flex;flex-direction:column;margin:10px auto}article{order:-1}#stage{min-height:300px}header{padding:0 10px}header button,#save{padding:9px}strong{font-size:16px}section{padding:8px}section .tabs button{padding:7px}footer{padding:9px}}
+select{font:13px Segoe UI;color:#edf1f5;background:#10151b;padding:9px;border:1px solid #373e48;border-radius:6px;width:100%;margin-top:5px}.config{padding:12px 18px;border-top:1px solid var(--edge);display:flex;align-items:end;gap:12px;flex-wrap:wrap}.config label{flex:1;min-width:155px}.config button{white-space:nowrap}pre{max-height:54vh;overflow:auto;background:#0d1117;color:var(--a);font-size:12px;padding:12px}#code{width:480px}#stage{min-height:350px}
+#mode button{padding:7px 4px}#mode{gap:1px}.frame{display:flex;gap:12px;padding:8px 18px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--edge)}.frame input[type=number]{width:62px;padding:6px;background:#10151b;color:white;border:1px solid #373e48;border-radius:5px}.frame select{width:auto;margin:0;padding:6px}.frame button{padding:6px 9px}.frame label{display:flex;align-items:center;gap:5px}#warning{pointer-events:none}#hint{background:#0b1117bc}#view{cursor:move}#view.pan{cursor:grabbing}
+#position input[type=number]{width:78px;background:#10151b;border:1px solid #39434d;border-radius:5px;color:var(--a);padding:4px 5px;font:13px Consolas;text-align:right}#position .control{margin-top:10px}#position .row span{font:12px Consolas;color:var(--dim)}#fitImage{margin-top:13px;width:100%}
+</style>
+<header><div class="row"><svg style="color:var(--a);width:34px;height:34px" viewBox="0 0 32 32"><circle cx="16" cy="16" r="12"/><path d="M16 0v10m0 12v10M0 16h10m12 0h10M12 18l4-5 4 5"/></svg><strong>Retícula</strong><small> / WAR THUNDER</small></div><div class="row"><button id="help">Guía</button><button id="save" disabled><svg viewBox="0 0 24 24"><path d="M12 2v13m-6-6 6 6 6-6M3 15v6h18v-6"/></svg>Exportar .blk</button></div></header>
+<main><aside>
+<div><h3><span>01</span>Imagen de origen</h3>
+<div class="row" style="justify-content:start"><canvas id="thumb" width="96" height="96"></canvas><div style="min-width:0"><div id="name">Ejemplo geométrico</div><div id="dims" class="mono"></div></div></div>
+<label class="file"><svg viewBox="0 0 24 24"><path d="M12 16V3m-6 6 6-6 6 6M3 15v6h18v-6"/></svg>Cargar imagen<input hidden type="file" id="file" accept="image/png,image/jpeg,image/svg+xml,image/webp"></label>
+<div class="mono" style="margin-top:9px;text-align:center">PNG · JPG · SVG · WebP</div></div>
+<div><h3><span>02</span>Conversión</h3><div class="tabs" id="mode"><button class="on">Trazo</button><button>Relleno</button><button>Contorno</button></div>
+<div id="filters"></div>
+<label class="check"><input type="checkbox" id="invert">Invertir tonos</label>
+<label class="check"><input type="checkbox" id="alpha">Usar solo transparencia</label></div>
+<div><div class="row"><h3 style="margin:0"><span>03</span>Posición y escala</h3><button id="reset">Restablecer</button></div><div id="position"></div><button id="fitImage" disabled>Ajustar imagen al marco</button>
+</div></aside>
+<article><section><div class="tabs" id="tab"><button class="on">Vista previa</button><button>Original</button></div><div class="row"><label class="check" style="margin:0"><input id="grid" type="checkbox" checked>Guías · <span id="gridStep"></span></label><button id="copy">Copiar bloque</button></div></section>
+<div class="config"><label>Retícula base<select id="preset"><option>Cruz graduada · 6000 m</option><option>Cruz simple · 6000 m</option><option>Vertical · 2000 m</option><option>Sin ejes · 3200 m</option><option>Horizontal · 1000 m</option><option>Cruz sin escala</option><option>Solo imagen</option></select></label>
+<label>Vehículos<select id="vehicle"><option value="all">Todos los terrestres</option><option value="exp_tank">Ligeros y medianos</option><option value="exp_heavy_tank">Pesados</option><option value="exp_tank_destroyer">Cazatanques</option><option value="exp_SPAA">Antiaéreos</option></select></label><button id="inspect">Ver código</button></div>
+<div class="frame"><label><input id="frame" type="checkbox" checked>Marco base</label><select id="form" aria-label="Forma del marco"><option>Óptica</option><option selected>Rectangular</option></select><label>±X <input type="number" id="fx" value="160" min="1" max="500" step="0.1"></label><label>±Y <input type="number" id="fy" value="90" min="1" max="500" step="0.1"> mil</label><button id="fit">Encuadrar</button><button id="cal">Calibrar</button></div>
+<div class="frame"><label>Aumento relativo<select id="optic"><option value="1">Captura · 1×</option><option value="2">2×</option><option value="3">3×</option><option value="4" selected>4× estimado</option></select></label><label><input type="checkbox" id="guard" checked>Mantener dentro</label><label>Margen % <input id="margin" type="number" min="0" max="40" value="10"></label><span class="mono" id="usable"></span></div>
+<div id="stage"><canvas id="view"></canvas><div id="warning" role="status"></div><div class="mono" id="hint">Izquierdo · imagen &nbsp; | &nbsp; Central · lienzo &nbsp; | &nbsp; Rueda · zoom</div><div class="float"><button id="less">−</button><button id="zoom" class="mono" title="Volver a 100%">100%</button><button id="more">+</button></div></div>
+<footer><span id="count"></span><span id="size"></span><span id="weight"></span></footer></article></main>
+<dialog id="code"><div class="row"><strong>Cabecera .blk</strong><button onclick="this.closest('dialog').close()">Cerrar</button></div><p id="source"></p><pre id="snippet"></pre>Al exportar se añade el dibujo. Copiar bloque solo copia la imagen.</dialog>
+<dialog id="calInfo"><strong>Medir el campo visible</strong><p>La captura de ejemplo mide 2560 × 1440 px. Desde el centro hasta la marca 32 hay unos 256 px, lo que equivale a 8 px por mil. El marco de ±160 × ±90 mil representa la pantalla a ese zoom. Las esquinas pueden quedar oscurecidas por la óptica y la interfaz puede cubrir parte del dibujo. El aumento relativo divide las dimensiones de esa referencia. 4× es una estimación preventiva, no el aumento nominal del vehículo. Mantener dentro reduce el tamaño si hace falta y limita la posición antes de exportar. El margen se aplica a cada semieje. Para calibrar directamente usa una captura completa con el mayor zoom del juego y una marca horizontal numerada. Mide desde la cruz hasta esa marca en píxeles.</p><div class="frame"><label>Ancho px <input type="number" id="sw" value="2560" min="1"></label><label>Alto px <input type="number" id="sh" value="1440" min="1"></label><label>Marca mil <input type="number" id="tick" value="32" min="1"></label><label>Distancia px <input type="number" id="pix" value="256" min="1"></label><button id="applyMeasure">Aplicar medición</button></div><p>También puedes usar la regla. Selecciona 1× cuando ingreses los valores medidos directamente.</p><ol><li>Descarga la regla y guárdala en <code>UserSights/all_tanks</code>. Selecciónala en una prueba de conducción con la óptica y el zoom que vas a usar.</li><li>Desde el centro, lee la última marca visible a cada lado y arriba y abajo. Las marcas cortas van de 5 en 5 mil y los números de 20 en 20.</li><li>Ingresa en ±X la menor distancia horizontal y en ±Y la menor vertical. Para un borde curvo usa Óptica y para uno recto, Rectangular. Pulsa Encuadrar.</li></ol><p>Deja margen en las esquinas. Si cambias de zoom, usa el menor campo visible para cubrir ambos casos. Los valores se guardan en este navegador si admite almacenamiento local.</p><div class="row"><button id="reference">Usar captura</button><button id="ruler">Descargar regla .blk</button><button onclick="this.closest('dialog').close()">Cerrar</button></div></dialog>
+<dialog id="guide"><strong>De imagen a mira</strong><p>Carga una imagen, suéltala aquí o pégala con Ctrl+V. El procesamiento es local. Para dibujos blancos usa Invertir tonos. Para siluetas con fondo transparente activa Usar solo transparencia.</p>
+<p>Trazo conserva las líneas oscuras y elimina superficies uniformes. Baja Sensibilidad o Grosor para reducir el relleno. En Relleno y Contorno, el umbral selecciona los tonos oscuros. Detalle controla la resolución del lado mayor. Relleno agrupa píxeles en rectángulos y Contorno dibuja los bordes exteriores e interiores.</p>
+<p>La vista previa muestra los ejes y las marcas horizontales. War Thunder calcula la escala vertical según la munición. La cuadrícula se adapta al zoom. El zoom, las guías y el color verde son solo de referencia. El tamaño incluye los márgenes de la imagen. El grosor de línea y el campo visible dependen del juego y de la óptica.</p>
+<p>Exportar genera una mira independiente para vehículos terrestres. Guarda el archivo dentro de <code>UserSights/all_tanks</code> en tu carpeta de miras y selecciónalo en la configuración de la mira. Para integrarlo en otra mira, copia el bloque y combina sus elementos si ya existe un bloque del mismo tipo.</p>
+<p><a href="https://wiki.warthunder.com/cdk/creation_sight" target="_blank" rel="noopener">Guía oficial de miras</a></p><button onclick="this.closest('dialog').close()">Cerrar</button></dialog>
+<script>
+const $=id=>document.getElementById(id),view=$('view'),ctx=view.getContext('2d'),buffer=document.createElement('canvas'),bc=buffer.getContext('2d',{willReadFrequently:true})
+let img,filename,ink=true,outline=false,original=false,shapes=[],w,h,zoom=1,unit,drag,seq=0,problem=''
+const val=id=>+$(id).value,fmt=n=>String(+n.toFixed(5))
+function slider(parent,id,label,min,max,step,start,suffix){
+ $(parent).insertAdjacentHTML('beforeend','<div class="control"><div class="row"><label for="'+id+'">'+label+'</label><output id="'+id+'Out"></output></div><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+start+'"></div>')
+ const input=$(id)
+ const out=$(id+'Out')
+ if(parent==='position'){
+ const holder=document.createElement('span'),field=document.createElement('input')
+ Object.assign(field,{type:'number',id:id+'Value',min,max,step,value:start})
+ field.setAttribute('aria-label',label+' en mil')
+ holder.append(field,suffix);out.replaceWith(holder)
+ input.refresh=()=>field.value=input.value
+ field.oninput=()=>{
+ if(field.value!==''&&field.validity.valid){input.value=field.value;render()}
+ }
+ field.onchange=field.onblur=()=>{
+ if(field.value!=='')input.value=field.value
+ input.refresh();render();input.refresh()
+ }
+ field.onkeydown=e=>{if(e.key==='Enter')field.blur()}
+ }else input.refresh=()=>out.textContent=input.value+suffix
+ input.refresh()
+ input.oninput=()=>{input.refresh();parent==='filters'?convert():render()}
+}
+slider('filters','strength','Sensibilidad',1,40,1,28,'')
+slider('filters','radius','Grosor',1,8,1,2,' px')
+slider('filters','threshold','Umbral',0,255,1,145,'')
+slider('filters','detail','Detalle',32,768,8,304,' px')
+slider('position','scale','Lado mayor',.1,320,.1,28,' mil')
+slider('position','dx','Horizontal',-200,200,.1,0,' mil')
+slider('position','dy','Vertical',-200,200,.1,0,' mil')
+function tabs(id,change){const list=[...$(id).children];list.forEach((b,i)=>b.onclick=()=>{list.forEach(x=>x.classList.toggle('on',x===b));change(i)})}
+tabs('mode',v=>{ink=v===0;outline=v===2;convert()})
+tabs('tab',v=>{original=!!v;paint()})
+$('grid').onchange=paint
+$('preset').onchange=$('vehicle').onchange=render
+$('inspect').onclick=()=>{
+ $('source').textContent='Configuración base de '+$('preset').selectedOptions[0].textContent+'. El filtro de vehículos se aplica por separado.'
+ $('snippet').textContent=header();$('code').showModal()
+}
+$('alpha').onchange=$('invert').onchange=convert
+$('help').onclick=()=>$('guide').showModal()
+function load(blob){
+ const token=++seq,url=URL.createObjectURL(blob),im=new Image()
+ im.onerror=()=>{URL.revokeObjectURL(url);if(token===seq)alert('No se pudo abrir la imagen. Prueba con un PNG.')}
+ im.onload=()=>{
+ URL.revokeObjectURL(url)
+ if(token!==seq)return
+ if(!im.width||!im.height)return alert('La imagen no tiene dimensiones válidas.')
+ img=im;$('fitImage').disabled=false;filename=blob.name||'Ejemplo geométrico'
+ $('name').textContent=filename;$('dims').textContent=im.width+' × '+im.height+' px'
+ let t=$('thumb').getContext('2d'),s=84/Math.max(im.width,im.height)
+ t.clearRect(0,0,96,96);t.drawImage(im,48-im.width*s/2,48-im.height*s/2,im.width*s,im.height*s)
+ $('tab').firstElementChild.click();convert()
+ }
+ im.src=url
+}
+$('file').onchange=e=>{if(e.target.files[0])load(e.target.files[0]);e.target.value=''}
+document.ondragover=e=>{e.preventDefault();document.body.classList.add('drag')}
+document.ondragleave=()=>document.body.classList.remove('drag')
+document.ondrop=e=>{e.preventDefault();document.ondragleave();if(e.dataTransfer.files[0])load(e.dataTransfer.files[0])}
+document.onpaste=e=>{const f=e.clipboardData.files[0];if(f?.type.startsWith('image/'))load(f)}
+function convert(){
+ if(!img)return
+ for(const id of ['strength','radius'])$(id).closest('.control').hidden=!ink
+ $('threshold').closest('.control').hidden=ink
+ const alpha=$('alpha').checked,inv=$('invert').checked,limit=val('threshold')
+ $('invert').disabled=alpha
+ const ratio=val('detail')/Math.max(img.width,img.height)
+ w=buffer.width=Math.max(1,Math.round(img.width*ratio));h=buffer.height=Math.max(1,Math.round(img.height*ratio))
+ bc.imageSmoothingQuality='high';bc.drawImage(img,0,0,w,h)
+ const p=bc.getImageData(0,0,w,h).data,stride=w+2,mask=new Uint8Array(stride*(h+2))
+ const gray=ink?new Float32Array(mask.length):null
+ for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i+=4){
+ const l=.2126*p[i]+.7152*p[i+1]+.0722*p[i+2],a=p[i+3]
+ const idx=(y+1)*stride+x+1
+ if(ink){
+ const lum=255-(alpha?255:inv?l:255-l)*a/255
+ gray[idx]=255*Math.log1p(lum/32)/Math.log1p(255/32)
+ }else mask[idx]=a>0 && (alpha?a>=limit:(inv?l:255-l)*a/255>=255-limit)
+ }
+ if(ink){
+ // Una tabla de sumas permite calcular el contraste local sin recorrer cada ventana.
+ const sum=new Float64Array(mask.length),r=val('radius'),delta=41-val('strength')
+ for(let y=1;y<=h;y++){
+ let row=0
+ for(let x=1;x<=w;x++){
+ const i=y*stride+x
+ row+=gray[i];sum[i]=sum[i-stride]+row
+ }
+ }
+ for(let y=1;y<=h;y++){
+ const t=Math.max(0,y-r-1),b=Math.min(h,y+r)
+ for(let x=1;x<=w;x++){
+ const l=Math.max(0,x-r-1),u=Math.min(w,x+r),i=y*stride+x
+ const avg=(sum[b*stride+u]-sum[b*stride+l]-sum[t*stride+u]+sum[t*stride+l])/((u-l)*(b-t))
+ mask[i]=avg-gray[i]>=delta
+ }
+ }
+ }
+ shapes=[]
+ if(outline){
+ for(const vertical of [false,true]){
+ const rows=vertical?w:h,cols=vertical?h:w,d=vertical?1:stride
+ for(let r=0;r<=rows;r++){
+ let start=-1
+ for(let c=0;c<=cols;c++){
+ let i=vertical?(c+1)*stride+r+1:(r+1)*stride+c+1
+ if(c<cols&&mask[i]!==mask[i-d]){if(start<0)start=c}
+ else if(start>=0){shapes.push(vertical?[r,start,r,c]:[start,r,c,r]);start=-1}
+ }
+ }
+ }
+ }else{
+ let prev=new Map()
+ for(let y=0;y<h;y++){
+ const next=new Map(),base=(y+1)*stride+1
+ for(let x=0;x<w;){
+ if(!mask[base+x]){x++;continue}
+ const a=x;while(mask[base+x])x++
+ const key=a*stride+x
+ let q=prev.get(key)
+ if(q)q[3]=y+1
+ else{q=[a,y,x,y+1];shapes.push(q)}
+ next.set(key,q)
+ }
+ prev=next
+ }
+ }
+ if(!outline){bc.clearRect(0,0,w,h);bc.fillStyle="#83efca";for(const [a,b,c,d] of shapes)bc.fillRect(a,b,c-a,d-b)}
+ render()
+}
+function geometry(){
+ const k=val('scale')/Math.max(w,h),dx=val('dx'),dy=val('dy')
+ return {x:i=>fmt(dx+(i-w/2)*k),y:i=>fmt(dy+(i-h/2)*k)}
+}
+function block(){
+ const {x,y}=geometry()
+ return (outline?'drawLines':'drawQuads')+' {\n'+shapes.map(([a,b,c,d])=>{
+ const l=x(a),r=x(c),t=y(b),u=y(d)
+ return (outline?'  line { line:p4='+[l,t,r,u]:'  quad { tl:p2='+[l,t]+'; tr:p2='+[r,t]+'; br:p2='+[r,u]+'; bl:p2='+[l,u])+'; thousandth:b=yes; move:b=no; }'
+ }).join('\n')+'\n}\n'
+}
+function makePreset(index){
+ const maxDistance=[6000,6000,2000,3200,1000][index]
+ const vertical=[0,1,2].includes(index),horizontal=[0,1,4].includes(index)
+ const rows=[
+  'drawCentralLineVert:b='+(vertical?'yes':'no'),
+  'drawCentralLineHorz:b='+(horizontal?'yes':'no'),
+  'lineSizeMult:r=1.0','fontSizeMult:r=1.0',
+  'crosshairHorVertSize:p2=2,2',
+  'crosshairDistHorSizeMain:p2=0.03,0.02',
+  'crosshairDistHorSizeAdditional:p2=0.005,0.003',
+  'drawDistanceCorrection:b=yes','crosshair_distances {'
+ ]
+ for(let d=200;d<=maxDistance;d+=200){
+  rows.push('  distance:p3='+[d,d%400===0?d/100:0,0])
+ }
+ rows.push('}','crosshair_hor_ranges {')
+ if(index===0){
+  for(let x=-32;x<=32;x+=4){
+   if(x)rows.push('  range:p2='+[x,x%8===0?Math.abs(x):0])
+  }
+ }
+ rows.push('}')
+ return rows.join('\n')+'\n'
+}
+function header(){
+ const i=$('preset').selectedIndex,c=i===5?'yes':'no',v=$('vehicle').value
+ const base=i<5?makePreset(i):'drawCentralLineVert:b='+c+'\ndrawCentralLineHorz:b='+c+'\nlineSizeMult:r=1.0\ncrosshairHorVertSize:p2=0,0\ncrosshair_distances {}\ncrosshair_hor_ranges {}\n'
+ const classes=v==='all'?['exp_tank','exp_heavy_tank','exp_tank_destroyer','exp_SPAA']:[v]
+ return base+'matchExpClass {\n'+classes.map(t=>'  '+t+':b=yes').join('\n')+'\n}\n'
+}
+let timer
+function bounds(){
+ const factor=val('optic'),m=1-Math.min(40,Math.max(0,val('margin')))/100
+ return {x:extent('fx')/factor,y:extent('fy')/factor,m}
+}
+function constrain(){
+ const {x,y,m}=bounds(),rx=x*m,ry=y*m,oval=$('form').selectedIndex===0
+ $('usable').textContent='Útil ±'+fmt(+rx.toFixed(2))+' × ±'+fmt(+ry.toFixed(2))+' mil'
+ if(!$('guard').checked||!w||!h)return
+ const W=w/Math.max(w,h)/2,H=h/Math.max(w,h)/2
+ const max=oval?1/Math.hypot(W/rx,H/ry):Math.min(rx/W,ry/H)
+ const scale=Math.min(val('scale'),Math.floor(max*10+1e-8)/10)
+ const a=W*scale,b=H*scale
+ let dx=val('dx'),dy=val('dy')
+ if(oval){
+ let lo=0,hi=1
+ const fits=t=>Math.hypot((Math.abs(dx)*t+a)/rx,(Math.abs(dy)*t+b)/ry)<=1+1e-10
+ if(!fits(1)){
+ for(let i=0;i<30;i++){const mid=(lo+hi)/2;if(fits(mid))lo=mid;else hi=mid}
+ dx*=lo;dy*=lo
+ }
+ }else{
+ dx=Math.sign(dx)*Math.min(Math.abs(dx),Math.max(0,rx-a))
+ dy=Math.sign(dy)*Math.min(Math.abs(dy),Math.max(0,ry-b))
+ }
+ for(const [id,value] of [['scale',scale],['dx',dx],['dy',dy]]){
+ const v=Math.sign(value)*Math.floor(Math.abs(value)*10+1e-8)/10
+ if(v!==val(id)){$(id).value=v;if(document.activeElement!==$(id+'Value'))$(id).refresh()}
+ }
+}
+function render(){
+ constrain()
+ if(!img)return
+ const n=shapes.length,k=val('scale')/Math.max(w,h)
+ $('count').textContent=n.toLocaleString('es-CL')+(outline?' líneas':' rectángulos')
+ $('size').textContent=fmt(w*k)+' × '+fmt(h*k)+' mil'
+ problem=!n?'Sin trazos. Ajusta los controles de conversión o invierte los tonos.':n>5000?'Muchos elementos. Reduce el detalle si el juego se ralentiza.':''
+ $('save').disabled=$('copy').disabled=!n
+ clearTimeout(timer);$('weight').textContent='…'
+ timer=setTimeout(()=>{$('weight').textContent=n?((header().length+block().length)/1024).toFixed(1)+' KiB':'0 KiB'},180)
+ paint()
+}
+$('save').onclick=()=>{
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([header(),block()],{type:'text/plain'}))
+ a.download='sight_'+(filename.split('.')[0].replace(/[^a-z0-9_-]/gi,'_')||'1')+'.blk'
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),15000)
+}
+$('copy').onclick=async()=>{
+ try{await navigator.clipboard.writeText(block());$('copy').textContent='Copiado';setTimeout(()=>$('copy').textContent='Copiar bloque',1500)}
+ catch{alert('No se pudo copiar. Exporta el archivo y ábrelo con un editor de texto.')}
+}
+let panX=0,panY=0
+const extent=id=>Math.max(1,Math.min(500,val(id)||1))
+$('cal').onclick=()=>$('calInfo').showModal()
+$('ruler').onclick=()=>{
+ const lines=['-250,0,250,0','0,-250,0,250'],texts=[]
+ for(let i=-250;i<=250;i+=5){
+ if(!i)continue
+ const r=i%20===0?2:i%10===0?1.25:.65
+ lines.push([i,-r,i,r],[-r,i,r,i])
+ if(i%20===0)for(const pos of [[i,4],[5,i]])texts.push('  text { text:t="'+Math.abs(i)+'"; pos:p2='+pos+'; align:i=0; size:r=0.8; thousandth:b=yes; move:b=no; }')
+ }
+ const code='drawCentralLineVert:b=no\ndrawCentralLineHorz:b=no\ncrosshair_distances {}\ncrosshair_hor_ranges {}\nmatchExpClass {\n  exp_tank:b=yes\n  exp_heavy_tank:b=yes\n  exp_tank_destroyer:b=yes\n  exp_SPAA:b=yes\n}\ndrawLines {\n'+lines.map(l=>'  line { line:p4='+l+'; thousandth:b=yes; move:b=no; }').join('\n')+'\n}\ndrawTexts {\n'+texts.join('\n')+'\n}\n'
+ const a=document.createElement('a')
+ a.download='sight_regla_mil.blk';a.href=URL.createObjectURL(new Blob([code]));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),15000)
+}
+for(const id of ['fx','fy','form','frame']){
+ const el=$(id),prop=id==='frame'?'checked':'value'
+ try{const saved=localStorage.getItem('reticula.frame3.'+id);if(saved!==null)el[prop]=JSON.parse(saved)}catch{}
+ el.oninput=()=>{expandRanges();if(!['fx','fy'].includes(id))render()}
+ el.onchange=()=>{
+ if(id==='fx'||id==='fy'){el.value=extent(id);$('optic').value=1}
+ expandRanges()
+ try{localStorage.setItem('reticula.frame3.'+id,JSON.stringify(el[prop]))}catch{}
+ render()
+ }
+}
+$('optic').onchange=()=>{render();$('fit').click()}
+$('guard').onchange=()=>{for(const id of ['scale','dx','dy'])$(id).refresh();render()}
+$('margin').onchange=()=>{$('margin').value=Math.min(40,Math.max(0,val('margin')));render()}
+$('applyMeasure').onclick=()=>{
+ const x=val('sw')*val('tick')/(2*val('pix')),y=val('sh')*val('tick')/(2*val('pix'))
+ if(!(x>=1&&x<=500&&y>=1&&y<=500&&val('pix')<=val('sw')/2))return alert('Revisa la distancia al centro y las dimensiones.')
+ applyFrame(Math.floor(x*10)/10,Math.floor(y*10)/10)
+}
+$('reference').onclick=()=>applyFrame(160,90)
+function applyFrame(x,y){
+ $('optic').value=1
+ $('form').selectedIndex=1;$('fx').value=x;$('fy').value=y;$('frame').checked=true
+ for(const id of ['form','fx','fy','frame'])$(id).onchange()
+ $('calInfo').close();$('fit').click()
+}
+function expandRanges(){
+ const x=extent('fx'),y=extent('fy')
+ for(const [id,limit] of [['scale',2*Math.max(x,y)],['dx',x],['dy',y]]){
+ const el=$(id),field=$(id+'Value'),max=Math.max(+el.max,limit)
+ field.max=el.max=max
+ if(id!=='scale')field.min=el.min=-max
+ }
+}
+expandRanges()
+$('fitImage').onclick=()=>{
+ if(!w||!h)return
+ const frame=bounds(),x=frame.x*frame.m/w,y=frame.y*frame.m/h
+ const ratio=$('form').selectedIndex===0?1/Math.hypot(1/x,1/y):Math.min(x,y)
+ $('scale').value=Math.floor(20*ratio*Math.max(w,h)+1e-8)/10
+ $('dx').value=$('dy').value=0
+ for(const id of ['scale','dx','dy'])$(id).refresh()
+ $('fit').click();render()
+}
+function baseUnit(W,H){const f=bounds();return .46*Math.min(W/f.x,H/f.y)}
+function paint(){
+ const W=view.clientWidth,H=view.clientHeight,d=devicePixelRatio
+ if(!W||!H)return
+ unit=baseUnit(W,H)*zoom
+ const ox=W/2+panX*unit,oy=H/2+panY*unit
+ view.width=W*d;view.height=H*d;ctx.setTransform(d,0,0,d,ox*d,oy*d)
+ if($('grid').checked){
+ const spacing=unit<.7?50:unit<3?20:unit<5?10:5,step=spacing*unit
+ $('gridStep').textContent=spacing+' mil'
+ ctx.lineWidth=1
+ for(let axis=0;axis<2;axis++){
+ const origin=axis?oy:ox,end=axis?H:W
+ for(let i=Math.ceil(-origin/step);i<=(end-origin)/step;i++){
+ const v=Math.round(i*step+origin)+.5-origin
+ ctx.strokeStyle=i?'#1b2730':'#37474f';ctx.beginPath()
+ if(axis){ctx.moveTo(-ox,v);ctx.lineTo(W-ox,v)}else{ctx.moveTo(v,-oy);ctx.lineTo(v,H-oy)}
+ ctx.stroke()
+ }
+ }
+ }
+ if(!img||!w)return
+ const k=unit*val('scale')/Math.max(w,h),left=val('dx')*unit-w*k/2,top=val('dy')*unit-h*k/2
+ const f=bounds(),rx=f.x*unit,ry=f.y*unit,ellipse=$('form').selectedIndex===0
+ const outside=$('frame').checked&&shapes.some(([a,b,c,e])=>{
+ const x=Math.max(Math.abs(left+a*k),Math.abs(left+c*k))/rx,y=Math.max(Math.abs(top+b*k),Math.abs(top+e*k))/ry
+ return ellipse?x*x+y*y>1.000001:x>1.000001||y>1.000001
+ })
+ const hidden=left>W-ox||top>H-oy||left+w*k< -ox||top+h*k< -oy
+ $('warning').textContent=[hidden?'Imagen fuera de vista.':null,outside?'Hay trazos fuera del marco estimado.':null,problem].filter(Boolean).join(' ')
+ ctx.save()
+ if(!original){
+ const base=header()
+ ctx.strokeStyle=ctx.fillStyle='#83efca';ctx.beginPath()
+ if(/drawCentralLineVert:b\s*=\s*yes/.test(base)){ctx.moveTo(0,-oy);ctx.lineTo(0,H-oy)}
+ if(/drawCentralLineHorz:b\s*=\s*yes/.test(base)){ctx.moveTo(-ox,0);ctx.lineTo(W-ox,0)}
+ ctx.textAlign='center';ctx.font='12px Consolas'
+ for(const [,offset,num] of base.matchAll(/range:p2\s*=\s*(-?\d+),\s*(\d+)/g)){
+ const x=offset*unit;ctx.moveTo(x,-unit);ctx.lineTo(x,unit);if(+num)ctx.fillText(num,x,-unit-5)
+ }
+ ctx.stroke()
+ }
+ ctx.translate(left,top)
+ if(original){ctx.fillStyle='#eee';ctx.fillRect(0,0,w*k,h*k);ctx.drawImage(img,0,0,w*k,h*k)}else{
+ ctx.fillStyle=ctx.strokeStyle='#83efca'
+ if(outline){
+ ctx.lineCap='round'
+ for(let i=0;i<shapes.length;i+=3000){
+ ctx.beginPath()
+ for(let j=i;j<Math.min(i+3000,shapes.length);j++){
+ const [a,b,c,e]=shapes[j];ctx.moveTo(a*k,b*k);ctx.lineTo(c*k,e*k)
+ }
+ ctx.stroke()
+ }
+ }else{
+ ctx.imageSmoothingEnabled=k*d<1;ctx.imageSmoothingQuality="high";ctx.drawImage(buffer,0,0,w*k,h*k)
+ }
+ }
+ ctx.restore()
+ if($('frame').checked){
+ const border=new Path2D()
+ if(ellipse)border.ellipse(0,0,rx,ry,0,0,Math.PI*2)
+ else border.rect(-rx,-ry,2*rx,2*ry)
+ const shade=new Path2D(border);shade.rect(-ox,-oy,W,H)
+ ctx.fillStyle='rgba(2,5,10,.63)';ctx.fill(shade,'evenodd')
+ ctx.strokeStyle=outside?'#ffb059':'#8faabb';ctx.setLineDash([7,4]);ctx.lineWidth=1.4;ctx.stroke(border)
+ if(f.m<1){ctx.scale(f.m,f.m);ctx.strokeStyle='#83efca88';ctx.setLineDash([3,5]);ctx.stroke(border)}
+ }
+}
+new ResizeObserver(paint).observe($('stage'))
+function magnify(v,x=0,y=0){
+ const old=zoom
+ zoom=Math.max(.035,Math.min(32,v))
+ if(unit){panX+=x*(old/zoom-1)/unit;panY+=y*(old/zoom-1)/unit}
+ $('zoom').textContent=Math.round(zoom*100)+'%';paint()
+}
+$('less').onclick=()=>magnify(zoom/1.25)
+$('more').onclick=()=>magnify(zoom*1.25)
+$('zoom').onclick=()=>{panX=panY=0;magnify(1)}
+$('fit').onclick=()=>{
+ panX=panY=0
+ const W=view.clientWidth,H=view.clientHeight
+ magnify(1)
+}
+view.onwheel=e=>{e.preventDefault();if(!drag)magnify(zoom*(e.deltaY<0?1.1:1/1.1),e.offsetX-view.clientWidth/2,e.offsetY-view.clientHeight/2)}
+view.onmousedown=view.onauxclick=e=>{if(e.button===1)e.preventDefault()}
+view.onpointerdown=e=>{
+ if(drag||![0,1].includes(e.button))return
+ e.preventDefault();view.setPointerCapture(e.pointerId)
+ drag={id:e.pointerId,pan:e.button===1,x:e.clientX,y:e.clientY,px:panX,py:panY,dx:val('dx'),dy:val('dy')}
+ view.classList.toggle('pan',drag.pan)
+}
+view.onpointerup=view.onpointercancel=view.onlostpointercapture=e=>{
+ if(drag?.id===e.pointerId){drag=null;view.classList.remove('pan')}
+}
+view.onpointermove=e=>{
+ if(!drag||drag.id!==e.pointerId)return
+ const x=(e.clientX-drag.x)/unit,y=(e.clientY-drag.y)/unit
+ if(drag.pan){panX=drag.px+x;panY=drag.py+y;paint();return}
+ $('dx').value=drag.dx+x;$('dy').value=drag.dy+y
+ $('dx').refresh();$('dy').refresh();render()
+}
+$('reset').onclick=()=>{panX=panY=0;for(const id of ['scale','dx','dy']){$(id).value=$(id).defaultValue;$(id).refresh()}magnify(1);render()}
+load(new Blob(['<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="-64 -64 128 128"><g fill="none" stroke="black" stroke-width="3"><circle r="44"/><path d="M-60 0H-20 M20 0H60 M0 -60V-20 M0 20V60 M-12 9L0 -3L12 9"/></g></svg>'],{type:'image/svg+xml'}))
+</script></html>
+
